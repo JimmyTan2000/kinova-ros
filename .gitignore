@@ -1,0 +1,56 @@
+# ROS2 build artifacts
+build/
+install/
+log/
+
+# Python
+_pycache_/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+*.egg
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.cproject
+CMakeLists.txt.user
+qtcreator-*
+*.user
+
+# Emacs
+.#*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# venv
+.venv/
+
+# yolo-checkpoints
+yolov8n.pt
+
+# ROS2 simulator folders
+src/control_msgs
+src/control_toolbox
+src/generate_parameter_library
+src/gz_ros2_control
+src/picknik_controllers
+src/ros2_control
+src/ros2_control_cmake
+src/ros2_kortex
+src/ros2_robotiq_gripper
+src/ros_gz
+src/serial
+
+# archive folders that need not to be on the remote
+src/aruco_detector
+src/aruco_grasping
