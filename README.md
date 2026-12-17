@@ -25,7 +25,7 @@ The main demo uses recorded arm positions. A separate node, `spice_return_moveit
 - **Pick-and-place sequences** (`kinova_hardcoder`): the original scripted sequences, and work with Anqi on the state machine behind the main demo.
 - **Integration and documentation.**
 
-My teammates built the gesture detection and Home Assistant integration (Jiacheng), the human-triggered state machine (Anqi), and the bridge to the project's backend, which isn't included here (Gabriel).
+My teammates built the gesture detection and Home Assistant integration (Jiacheng) and the human-triggered state machine (Anqi).
 
 ## Status
 
