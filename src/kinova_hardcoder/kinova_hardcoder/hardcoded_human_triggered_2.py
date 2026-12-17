@@ -1,8 +1,6 @@
-import json
 import os
 import requests
 import threading
-from datetime import datetime, timezone
 
 import rclpy
 import time
@@ -12,7 +10,6 @@ from control_msgs.action import FollowJointTrajectory, GripperCommand
 from trajectory_msgs.msg import JointTrajectoryPoint
 from builtin_interfaces.msg import Duration
 from std_msgs.msg import Bool
-from std_msgs.msg import String
 
 
 # ==============================
@@ -112,9 +109,6 @@ class HardcodedSequenceNode(Node):
         self.human_present = False
         self.fatigue_detected = False
         self.coffee_running = False
-        self.current_task_id = None
-        self.current_task_type = None
-        self.current_step_name = None
 
         # Plan state
         self.human_seen_once = False # To prevent triggering cleanup at startup
@@ -153,9 +147,6 @@ class HardcodedSequenceNode(Node):
             '/robotiq_gripper_controller/gripper_cmd'
         )
 
-
-        # Robot events
-        self.event_pub = self.create_publisher(String, '/api/robot_events', 10)
 
         # Execution plan
         self.cup_fetch_plan = [
@@ -303,13 +294,6 @@ class HardcodedSequenceNode(Node):
             return
 
         self.get_logger().warn("RESET received. Stopping sequence.")
-        if self.sequence_running and self.current_task_id:
-            self._emit_event(
-                event_type="failed",
-                status="error",
-                fault_code="RESET",
-                phase="sequence.reset",
-            )
 
         self.sequence_running = False
         self.plan_index = 0
@@ -338,13 +322,6 @@ class HardcodedSequenceNode(Node):
         self.get_logger().info("Human detected. Fetching cup.")
         self.sequence_running = True
         self.cup_task_done = True
-        self.current_task_id = f"cup_fetch_{int(time.time())}"
-        self.current_task_type = "robot.deliver_empty_cup"
-        self._emit_event(
-            event_type="running",
-            status="running",
-            phase="sequence.start",
-        )
         self.plan = self.cup_fetch_plan
         self.plan_index = 0
         self._execute_current_step()
@@ -353,13 +330,6 @@ class HardcodedSequenceNode(Node):
     # Clean-up sequence when human leaves
     def start_sequence(self):
         self.sequence_running = True
-        self.current_task_id = f"cleanup_{int(time.time())}"
-        self.current_task_type = "robot.cleanup"
-        self._emit_event(
-            event_type="running",
-            status="running",
-            phase="sequence.start",
-        )
         self.plan = self.cleanup_plan # add
         self.plan_index = 0
         self._execute_current_step()
@@ -370,15 +340,6 @@ class HardcodedSequenceNode(Node):
         if self.plan_index >= len(self.plan):
             self.get_logger().info("Sequence finished.")
             self.sequence_running = False
-            if self.current_task_id:
-                self._emit_event(
-                    event_type="succeeded",
-                    status="idle",
-                    phase="sequence.complete",
-                )
-                self.current_task_id = None
-                self.current_task_type = None
-                self.current_step_name = None
 
             # Check which sequence just finished
             if self.plan == self.cleanup_plan:
@@ -392,15 +353,6 @@ class HardcodedSequenceNode(Node):
 
         state_name, (kind, payload) = self.plan[self.plan_index]
         self.get_logger().info(f"State: {state_name}")
-        self.current_step_name = state_name
-        if self.current_task_id:
-            self._emit_event(
-                event_type="running",
-                status="running",
-                phase="step.start",
-                step=state_name,
-                kind=kind,
-            )
 
         if kind == "arm":
             self.send_arm_goal(payload, self.arm_duration_sec)
@@ -411,13 +363,6 @@ class HardcodedSequenceNode(Node):
     def _advance(self):
         if not self.sequence_running:
             return
-        if self.current_task_id and self.current_step_name:
-            self._emit_event(
-                event_type="running",
-                status="running",
-                phase="step.done",
-                step=self.current_step_name,
-            )
         self.plan_index += 1
         self._execute_current_step()
 
@@ -455,14 +400,6 @@ class HardcodedSequenceNode(Node):
 
         if not goal_handle.accepted:
             self.get_logger().error("Arm goal rejected.")
-            if self.current_task_id:
-                self._emit_event(
-                    event_type="failed",
-                    status="error",
-                    fault_code="ARM_GOAL_REJECTED",
-                    phase="step.failed",
-                    step=self.current_step_name,
-                )
             self.sequence_running = False
             return
 
@@ -503,14 +440,6 @@ class HardcodedSequenceNode(Node):
 
         if not goal_handle.accepted:
             self.get_logger().error("Gripper goal rejected.")
-            if self.current_task_id:
-                self._emit_event(
-                    event_type="failed",
-                    status="error",
-                    fault_code="GRIPPER_GOAL_REJECTED",
-                    phase="step.failed",
-                    step=self.current_step_name,
-                )
             self.sequence_running = False
             return
 
@@ -519,26 +448,6 @@ class HardcodedSequenceNode(Node):
 
     def _gripper_result(self, future):
         self._advance()
-
-    # ==============================
-    # Robot event publishing
-    # ==============================
-    def _emit_event(self, *, event_type: str, status: str, fault_code: str | None = None, **extra):
-        if not self.current_task_id:
-            return
-
-        payload = {
-            "task_id": self.current_task_id,
-            "task_type": self.current_task_type,
-            "event_type": event_type,
-            "status": status,
-            "fault_code": fault_code,
-            "ts": datetime.now(timezone.utc).isoformat(),
-        }
-        payload.update({k: v for k, v in extra.items() if v is not None})
-        msg = String()
-        msg.data = json.dumps(payload)
-        self.event_pub.publish(msg)
 
     # ==============================
     # Home Assistant integration

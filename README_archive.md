@@ -75,28 +75,6 @@ After building and sourcing the workspace, run the joint controller node:
 ros2 run robot joint_controller
 ```
 
-# Docker Compose (ROS API Bridge)
-
-For macOS (including Apple Silicon), you can run the `api` package without installing ROS locally.
-
-1. Start Colima:
-```bash
-colima start --arch aarch64 --cpu 4 --memory 8
-```
-
-2. From this repository root, start the API bridge:
-```bash
-docker compose up --build ros-api
-```
-
-3. Test from another terminal:
-```bash
-curl http://localhost:8080/health
-curl http://localhost:8080/state
-```
-
-See `/kinova-ros/docs/DOCKER.md` for full Docker flow and dependency wiring details.
-
 # RViz Simulation Setup
 The following steps are extracted from the official [Kinova Repository](https://github.com/Kinovarobotics/ros2_kortex) 
 1. **For MoveIt, install and use Cyclone DDS**

@@ -25,7 +25,7 @@ The main demo uses recorded arm positions. A separate node, `spice_return_moveit
 - **Pick-and-place sequences** (`kinova_hardcoder`): the original scripted sequences, and work with Anqi on the state machine behind the main demo.
 - **Integration and documentation.**
 
-My teammates built the gesture detection and Home Assistant integration (Jiacheng), the human-triggered state machine (Anqi), and the API bridge (Gabriel).
+My teammates built the gesture detection and Home Assistant integration (Jiacheng), the human-triggered state machine (Anqi), and the bridge to the project's backend, which isn't included here (Gabriel).
 
 ## Status
 
@@ -138,12 +138,6 @@ source install/setup.bash
 ros2 run kinova_hardcoder hardcoded_triggered_full
 ```
 
-4. Lastly (and optionally), run our API server and ROS event bridge. This step is necessary for our app to react to the robot state as well as interacting with it. 
-```bash
-source install/setup.bash
-ros2 run api api_server
-```
-
 > [!TIP]
 > Each packages contains their own README for more detailed documentation. 
 
@@ -157,29 +151,6 @@ export HA_TOKEN="<your long-lived access token>"
 ```
 
 Never commit the token.
-
-# Docker Compose (ROS API Bridge)
-> [!Optional]
-
-For macOS (including Apple Silicon), you can run the `api` package without installing ROS locally.
-
-1. Start Colima:
-```bash
-colima start --arch aarch64 --cpu 4 --memory 8
-```
-
-2. From this repository root, start the API bridge:
-```bash
-docker compose up --build ros-api
-```
-
-3. Test from another terminal:
-```bash
-curl http://localhost:8080/health
-curl http://localhost:8080/state
-```
-
-See `/kinova-ros/docs/DOCKER.md` for full Docker flow and dependency wiring details.
 
 # RViz Simulation Setup
 The following steps are extracted from the official [Kinova Repository](https://github.com/Kinovarobotics/ros2_kortex). 
