@@ -7,7 +7,32 @@
 
 # Overview
 
-This workspace contains codes and instructions for the Kinetic Kitchen project.
+A kitchen assistant robot built around a ceiling-mounted Kinova Gen3 arm. It was a four-person team project at LMU Munich (January–February 2026).
+
+In the main demo, the robot:
+
+1. detects when a person is in the kitchen
+2. fetches them a cup when they seem tired (this signal is simulated)
+3. starts the coffee machine through Home Assistant when they give a thumbs-up
+4. puts the spice jars and cup away after they leave
+
+The main demo uses recorded arm positions. A separate node, `spice_return_moveit`, finds the jars with the arm's camera instead.
+
+## My part (Jimmy Tan)
+
+- **First full pipeline** (`smart_kitchen`): person detection with YOLO, locating jars in 3D with ArUco tags, and motion planning with MoveIt.
+- **Camera-guided spice return** (`spice_return_moveit`): finds each jar by its tag, converts its position to the robot's coordinate frame, then plans a straight approach and lift.
+- **Pick-and-place sequences** (`kinova_hardcoder`): the original scripted sequences, and work with Anqi on the state machine behind the main demo.
+- **Integration and documentation.**
+
+My teammates built the gesture detection and Home Assistant integration (Jiacheng), the human-triggered state machine (Anqi), and the API bridge (Gabriel).
+
+## Status
+
+Finished and archived. Known limitations:
+
+- If an arm or gripper movement fails partway, the sequence still continues to the next step.
+- The offset between camera and gripper was tuned by hand, not calibrated.
 
 # Prerequisites
 
