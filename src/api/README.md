@@ -124,11 +124,5 @@ curl -X POST \
 
 3. Check available services:
 ```
-curl -X POST \
-  -H "Authorization: $HA_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-        "entity_id": "binary_sensor.coffee_maker_remote_start"
-      }' \
-  $HA_URL/api/services/homeassistant/turn_o
+curl -H "Authorization: Bearer $HA_TOKEN" $HA_URL/api/services
   ```

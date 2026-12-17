@@ -85,6 +85,8 @@ class ApiBridgeNode(Node):
             event['parsed'] = parsed
         except json.JSONDecodeError:
             pass
+        if not isinstance(parsed, dict):
+            parsed = None
 
         with self._lock:
             self._events.append(event)
@@ -97,17 +99,16 @@ class ApiBridgeNode(Node):
                 phase = parsed.get('phase')
                 step = parsed.get('step')
 
-                if status:
-                    self._machine_status = str(status).lower()
-                if fault_code:
-                    self._fault_code = str(fault_code)
+                # A rejected command says nothing about what the robot is doing.
+                if event_type != "rejected":
+                    if status:
+                        self._machine_status = str(status).lower()
+                    self._fault_code = str(fault_code) if fault_code else None
                 if step:
                     self._current_step = str(step)
                 if phase == "sequence.complete":
                     self._current_step = None
                 if event_type in {"fault", "error", "failed"}:
-                    if fault_code:
-                        self._fault_code = str(fault_code)
                     self._machine_status = "error"
                     self._current_step = None
 
@@ -135,6 +136,9 @@ class ApiBridgeNode(Node):
             self._last_heartbeat_at = utc_now_iso()
 
     def publish_command(self, payload: dict) -> dict:
+        if not isinstance(payload, dict):
+            raise ValueError('JSON body must be an object')
+
         task_id = payload.get('task_id')
         if not task_id:
             raise ValueError('task_id is required')
@@ -155,8 +159,8 @@ class ApiBridgeNode(Node):
         envelope['received_at'] = utc_now_iso()
         message = String()
         message.data = json.dumps(envelope)
-        self.command_pub.publish(message)
 
+        # Register the task before publishing so that a fast reply is not lost.
         with self._lock:
             self._last_heartbeat_at = utc_now_iso()
             self._task_status[task_id] = {
@@ -169,6 +173,8 @@ class ApiBridgeNode(Node):
             }
             if idempotency_key:
                 self._idempotency[idempotency_key] = task_id
+
+        self.command_pub.publish(message)
 
         return {
             'accepted': True,

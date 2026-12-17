@@ -22,9 +22,6 @@ build:
 build-api:
 	colcon build --packages-select api
 
-build-api:
-	colcon build --packages-select robot_events_bridge
-
 api: build-api
 	@bash -lc "source $(ROS_SETUP) && ros2 run api api_server"
 

@@ -61,6 +61,10 @@ class RobotEventsBridge:
             self.node.get_logger().warn("Received invalid JSON on /api/robot_commands")
             return
 
+        if not isinstance(payload, dict):
+            self.node.get_logger().warn("Command is not a JSON object; ignoring.")
+            return
+
         task_id = payload.get('task_id')
         task_type = str(payload.get('task_type', '')).strip().lower()
 

@@ -42,7 +42,7 @@ ros2 topic pub --once /kitchen/reset std_msgs/msg/Bool "{data: true}"
 
 Thumbs-up:
 ```bash
-ros2 topic pub-once /kitchen/thumbs_up_detected std_msgs/msg/Bool "{data: true}"
+ros2 topic pub --once /kitchen/thumbs_up_detected std_msgs/msg/Bool "{data: true}"
 ```
 
 
@@ -62,7 +62,7 @@ curl -X POST \
   $HA_URL/api/services/select/select_option
   ```
 
-2.or in node: simply call `node.make_hot_water()`
+2.or in node: simply call `node.start_coffee_machine()`
 
 ## fatigue detection commands:
 ros2 topic pub /kitchen/fatigue_detected std_msgs/msg/Bool "{data: true}" --once
